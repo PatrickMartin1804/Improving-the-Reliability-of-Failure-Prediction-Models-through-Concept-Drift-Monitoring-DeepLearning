@@ -5,11 +5,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import train_test_split
 
-from fraud_stream import FEATURES, generate_batch
+from fraud_model import roc_auc, train_on_batch
+from fraud_stream import generate_batch
 
 N_BATCHES = 10
 N_SAMPLES = 6_000
@@ -29,25 +27,11 @@ def performance_matrix() -> pd.DataFrame:
 
     scores = np.full((N_BATCHES, N_BATCHES), np.nan)
     for i, batch in enumerate(batches):
-        train, current = train_test_split(
-            batch,
-            test_size=0.3,
-            stratify=batch["fraud"],
-            random_state=0,
-        )
-        model = RandomForestClassifier(
-            n_estimators=150,
-            min_samples_leaf=3,
-            class_weight="balanced",
-            random_state=0,
-            n_jobs=-1,
-        )
-        model.fit(train[FEATURES], train["fraud"])
+        model, current = train_on_batch(batch)
 
         for j in range(i, N_BATCHES):
             evaluation = current if j == i else batches[j]
-            probabilities = model.predict_proba(evaluation[FEATURES])[:, 1]
-            scores[i, j] = roc_auc_score(evaluation["fraud"], probabilities)
+            scores[i, j] = roc_auc(model, evaluation)
 
     labels = [f"{i}\n({i / (N_BATCHES - 1):.2f})" for i in range(N_BATCHES)]
     return pd.DataFrame(scores, index=labels, columns=labels)
