@@ -1,13 +1,11 @@
-"""Generiert einen kleinen Kartenbetrugs-Strom mit zwei Betrugsmustern.
+"""Generiert einen kleinen Kartenbetrugs-Strom mit einem Shift.
 
-Legitime Zahlungen bleiben gleich. Betrugszeilen mischen sich von Muster A
-nach Muster B. `drift_strength` ist der Anteil der Betrugszeilen mit Muster B.
-
-Die Verteilungen sind die aus createDataset.py, nur als Profile zum Importieren
-und Austauschen.
+Am Anfang ist Betrug nachts und hat einen hohen Betrag. Mit der Zeit werden
+alle Zahlungen teurer, und Betrüger buchen stattdessen oft kleine Beträge ab.
+`drift_strength` steuert beides: den Anteil von Muster B und die Inflation.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -45,9 +43,9 @@ class Profile:
 
 LEGITIMATE = Profile(
     amount_mean=3.3,
-    amount_std=0.65,
-    hour_mean=13.0,
-    hour_std=4.2,
+    amount_std=0.7,
+    hour_mean=14.0,
+    hour_std=4.0,
     transactions_per_hour=1.2,
     distance_shape=1.7,
     distance_scale=6.0,
@@ -58,34 +56,28 @@ LEGITIMATE = Profile(
     device_age_scale=40.0,
 )
 
-FRAUD_A = Profile(
-    amount_mean=5.1,
-    amount_std=0.60,
+# Dieselben Zahlungen, nur der Betrag ist durch Inflation höher.
+LEGITIMATE_INFLATED = replace(LEGITIMATE, amount_mean=4.8, amount_std=0.7)
+
+# Auffälliger Betrug: Nacht und hoher Betrag. Die übrigen Spalten wie legitim,
+# damit Uhrzeit und Betrag die beiden starken Kriterien sind.
+FRAUD_A = replace(
+    LEGITIMATE,
+    amount_mean=4.5,
+    amount_std=0.75,
     hour_mean=2.5,
-    hour_std=3.0,
-    transactions_per_hour=5.5,
-    distance_shape=4.0,
-    distance_scale=17.0,
-    merchant_a=6.0,
-    merchant_b=2.0,
-    new_device_probability=0.75,
-    device_age_shape=1.2,
-    device_age_scale=2.0,
+    hour_std=3.2,
+    transactions_per_hour=1.6,
 )
 
-FRAUD_B = Profile(
-    amount_mean=3.5,
-    amount_std=0.70,
-    hour_mean=12.5,
-    hour_std=4.4,
-    transactions_per_hour=1.5,
-    distance_shape=1.8,
-    distance_scale=6.5,
-    merchant_a=2.8,
-    merchant_b=6.0,
-    new_device_probability=0.10,
-    device_age_shape=2.0,
-    device_age_scale=35.0,
+# Neue Masche: kleine Beträge, sehr oft, zu normalen Uhrzeiten.
+FRAUD_B = replace(
+    LEGITIMATE,
+    amount_mean=3.2,
+    amount_std=0.55,
+    hour_mean=14.0,
+    hour_std=4.0,
+    transactions_per_hour=6.0,
 )
 
 
@@ -109,20 +101,30 @@ def _sample_profile(rng: np.random.Generator, profile: Profile, n: int) -> np.nd
     return rows
 
 
+def _inflate(early: Profile, late: Profile, strength: float) -> Profile:
+    """Schiebt nur den Betrag von frühen zu inflationsbedingt höheren Preisen."""
+    return replace(
+        early,
+        amount_mean=(1.0 - strength) * early.amount_mean + strength * late.amount_mean,
+        amount_std=(1.0 - strength) * early.amount_std + strength * late.amount_std,
+    )
+
+
 def generate_batch(
     n_samples: int,
     drift_strength: float,
     seed: int,
     fraud_rate: float = 0.08,
     legitimate: Profile = LEGITIMATE,
+    legitimate_inflated: Profile = LEGITIMATE_INFLATED,
     fraud_a: Profile = FRAUD_A,
     fraud_b: Profile = FRAUD_B,
 ) -> pd.DataFrame:
     """Eine Batch.
 
-    `drift_strength` 0: jeder Betrug ist Muster A.
-    `drift_strength` 1: jeder Betrug ist Muster B.
-    Dazwischen ist das der Anteil Muster B unter den Betrugszeilen.
+    `drift_strength` 0: normale Preise, jeder Betrug ist Muster A.
+    `drift_strength` 1: inflationshohe Preise, jeder Betrug ist Muster B.
+    Dazwischen mischen sich Preise und Betrugsmuster.
     """
     if not 0.0 <= drift_strength <= 1.0:
         raise ValueError("drift_strength must be between 0 and 1.")
@@ -134,7 +136,8 @@ def generate_batch(
     rng = np.random.default_rng(seed)
     fraud = rng.binomial(1, fraud_rate, size=n_samples).astype(int)
 
-    legitimate_rows = _sample_profile(rng, legitimate, int((fraud == 0).sum()))
+    prices = _inflate(legitimate, legitimate_inflated, drift_strength)
+    legitimate_rows = _sample_profile(rng, prices, int((fraud == 0).sum()))
     fraud_index = np.flatnonzero(fraud == 1)
     use_b = rng.random(len(fraud_index)) < drift_strength
     pattern = np.full(n_samples, "legitimate", dtype=object)
