@@ -57,7 +57,9 @@ LEGITIMATE = Profile(
 )
 
 # Dieselben Zahlungen, nur der Betrag ist durch Inflation höher.
-LEGITIMATE_INFLATED = replace(LEGITIMATE, amount_mean=4.8, amount_std=0.7)
+# Der Anstieg ist klein genug, dass ein einzelner Batch-Schritt den KS-Test
+# meist noch nicht auslöst. Nach zwei bis drei Schritten reicht er.
+LEGITIMATE_INFLATED = replace(LEGITIMATE, amount_mean=4.0, amount_std=0.7)
 
 # Auffälliger Betrug: Nacht und hoher Betrag. Die übrigen Spalten wie legitim,
 # damit Uhrzeit und Betrag die beiden starken Kriterien sind.
@@ -73,11 +75,11 @@ FRAUD_A = replace(
 # Neue Masche: kleine Beträge, sehr oft, zu normalen Uhrzeiten.
 FRAUD_B = replace(
     LEGITIMATE,
-    amount_mean=3.2,
+    amount_mean=3.5,
     amount_std=0.55,
     hour_mean=14.0,
     hour_std=4.0,
-    transactions_per_hour=6.0,
+    transactions_per_hour=3.5,
 )
 
 
