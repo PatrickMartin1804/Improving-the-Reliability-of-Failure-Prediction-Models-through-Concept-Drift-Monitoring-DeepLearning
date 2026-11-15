@@ -1,4 +1,4 @@
-Drift
+## Drift
 
 Zehn Batches. `drift_strength` geht von 0 bis 1. Derselbe Wert schiebt Preise und Betrug.
 
@@ -24,7 +24,9 @@ Abstand, Händlerrisiko, neues Gerät und Gerätealter ändern sich nicht. Sie s
 
 ## Alarm
 
-Alle drei Detektoren prüfen spaltenweise mit dem Kolmogorov-Smirnov-Test (`p < 0,05 / Anzahl_Spalten`, skaliert auf dem Referenz-Batch mit `N_SAMPLES = 1800`):
+**Verwendeter Test:** **Zwei-Stichproben-Kolmogorov-Smirnov-Test** (kurz **KS-Test**, skaliert auf dem Referenz-Batch (`N_SAMPLES = 1800`). Prüfung ohne Labels möglich.
+
+Alle drei Detektoren prüfen spaltenweise:
 
 - **KS All:** prüft immer alle 8 Features.
 - **KS PCA:** Bilden der Hauptkomponenten
