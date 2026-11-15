@@ -23,16 +23,23 @@ def _distribution_changed(
     reference: pd.DataFrame,
     batch: pd.DataFrame,
     scale: bool = True,
+    alpha: float = 0.05,
 ) -> bool:
-    """True, wenn der Kolmogorov-Smirnov-Test bei p < 0.05 die gleiche Verteilung verwirft."""
+    """True, wenn mindestens eine Spalte im KS-Test (mit Bonferroni-Korrektur) abweicht."""
     reference_values = reference.to_numpy()
     batch_values = batch.to_numpy()
     if scale:
         scaler = StandardScaler()
         reference_values = scaler.fit_transform(reference_values)
         batch_values = scaler.transform(batch_values)
-    _, p_value = ks_2samp(reference_values.ravel(), batch_values.ravel())
-    return bool(p_value < 0.05)
+
+    n_cols = reference_values.shape[1]
+    threshold = alpha / n_cols
+    for col in range(n_cols):
+        _, p_value = ks_2samp(reference_values[:, col], batch_values[:, col])
+        if p_value < threshold:
+            return True
+    return False
 
 
 def alarm_ks_all(reference: pd.DataFrame, batch: pd.DataFrame) -> bool:

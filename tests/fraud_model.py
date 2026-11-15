@@ -24,7 +24,7 @@ def train_on_batch(batch: pd.DataFrame, random_state: int = 0):
         min_samples_leaf=3,
         class_weight="balanced",
         random_state=random_state,
-        n_jobs=-1,
+        n_jobs=1,
     )
     model.fit(train[FEATURES], train["fraud"])
     return model, held_out

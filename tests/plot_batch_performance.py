@@ -10,7 +10,7 @@ from fraud_model import roc_auc, train_on_batch
 from fraud_stream import generate_batch
 
 N_BATCHES = 10
-N_SAMPLES = 6_000
+N_SAMPLES = 1_800
 OUTPUT = Path(__file__).resolve().parent / "batch_performance.png"
 
 

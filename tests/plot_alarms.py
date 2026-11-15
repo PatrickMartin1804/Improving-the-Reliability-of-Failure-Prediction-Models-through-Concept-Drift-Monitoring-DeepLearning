@@ -12,7 +12,7 @@ from fraud_model import train_on_batch
 from fraud_stream import generate_batch
 
 N_BATCHES = 10
-N_SAMPLES = 6_000
+N_SAMPLES = 1_800
 OUTPUT = Path(__file__).resolve().parent / "alarm_timing.png"
 ALARMS = ["KS All", "KS PCA", "KS FI"]
 
