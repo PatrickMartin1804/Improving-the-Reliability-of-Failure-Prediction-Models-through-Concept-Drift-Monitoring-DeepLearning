@@ -42,13 +42,21 @@ def _distribution_changed(
     return False
 
 
-def alarm_ks_all(reference: pd.DataFrame, batch: pd.DataFrame) -> bool:
+def alarm_ks_all(
+    reference: pd.DataFrame,
+    batch: pd.DataFrame,
+    alpha: float = 0.05,
+) -> bool:
     """Alarm, wenn sich die Verteilung aller Features gegenüber dem Training ändert."""
     columns = _feature_columns(reference, batch)
-    return _distribution_changed(reference[columns], batch[columns])
+    return _distribution_changed(reference[columns], batch[columns], alpha=alpha)
 
 
-def alarm_ks_pca(reference: pd.DataFrame, batch: pd.DataFrame) -> bool:
+def alarm_ks_pca(
+    reference: pd.DataFrame,
+    batch: pd.DataFrame,
+    alpha: float = 0.05,
+) -> bool:
     """Alarm auf den PCA-Komponenten, die 95 % der Varianz des Trainings behalten."""
     columns = _feature_columns(reference, batch)
     scaler = StandardScaler()
@@ -62,10 +70,16 @@ def alarm_ks_pca(reference: pd.DataFrame, batch: pd.DataFrame) -> bool:
         pd.DataFrame(reference_components),
         pd.DataFrame(batch_components),
         scale=False,
+        alpha=alpha,
     )
 
 
-def alarm_ks_fi(reference: pd.DataFrame, batch: pd.DataFrame, model) -> bool:
+def alarm_ks_fi(
+    reference: pd.DataFrame,
+    batch: pd.DataFrame,
+    model,
+    alpha: float = 0.05,
+) -> bool:
     """Alarm nur auf Features, deren Gini-Wichtigkeit mindestens dem Mittel entspricht."""
     importances = np.asarray(model.feature_importances_)
     if len(importances) != len(FEATURES):
@@ -73,4 +87,4 @@ def alarm_ks_fi(reference: pd.DataFrame, batch: pd.DataFrame, model) -> bool:
 
     threshold = float(importances.mean())
     important = [name for name, score in zip(FEATURES, importances) if score >= threshold]
-    return _distribution_changed(reference[important], batch[important])
+    return _distribution_changed(reference[important], batch[important], alpha=alpha)
