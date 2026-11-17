@@ -1,19 +1,20 @@
-"""Trainiert einen Random Forest auf einem Batch und bewertet ihn."""
+"""2. Classification model: Random Forest training and ROC-AUC evaluation."""
 
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
 
-from fraud_stream import FEATURES
+from stream import FEATURES
 
 
 def train_on_batch(batch: pd.DataFrame, random_state: int = 0):
-    """70 % zum Lernen, 30 % bleiben zum Testen desselben Batches.
+    """Split a batch 70/30, fit a Random Forest, and return (model, train, test).
 
-    Der Betrugsanteil bleibt in beiden Teilen gleich.
+    `train` also serves as the reference distribution for the KS drift detectors.
+    `test` is the held-out split used to evaluate in-batch performance.
     """
-    train, held_out = train_test_split(
+    train, test = train_test_split(
         batch,
         test_size=0.3,
         stratify=batch["fraud"],
@@ -27,10 +28,10 @@ def train_on_batch(batch: pd.DataFrame, random_state: int = 0):
         n_jobs=1,
     )
     model.fit(train[FEATURES], train["fraud"])
-    return model, held_out
+    return model, train, test
 
 
-def roc_auc(model, batch: pd.DataFrame) -> float:
-    """ROC-AUC der Betrugswahrscheinlichkeit auf diesem Batch."""
+def roc_auc(model: RandomForestClassifier, batch: pd.DataFrame) -> float:
+    """Compute ROC-AUC from predicted fraud probabilities."""
     probabilities = model.predict_proba(batch[FEATURES])[:, 1]
     return float(roc_auc_score(batch["fraud"], probabilities))
