@@ -75,7 +75,7 @@ def plot_retraining(
     for idx, (strategy, color) in enumerate(ALARM_COLORS.items()):
         ax = fig.add_subplot(gs[idx, 0])
         retrains = retrain_at[strategy]
-        mean_auc = float(summary.loc[summary["Strategy"] == strategy, "ROC-AUC"].iloc[0])
+        avg_auc = float(summary.loc[summary["Strategy"] == strategy, "ROC-AUC"].iloc[0])
 
         ax.fill_between(x, curves["Static"], curves["Periodic"], color="#dfe6e9", alpha=0.55)
         ax.plot(x, curves["Periodic"], "k:", lw=1.8, label=f"Periodic ({max_retr}/{max_retr})")
@@ -87,7 +87,7 @@ def plot_retraining(
             for b in retrains:
                 ax.axvline(b, color=color, alpha=0.14, lw=6)
 
-        ax.set_title(f"{strategy}: Mean ROC-AUC {mean_auc:.3f} | {len(retrains)}/{max_retr} Retrainings", fontsize=9.5, color=color, loc="left")
+        ax.set_title(f"{strategy}: Average ROC-AUC {avg_auc:.3f} | {len(retrains)}/{max_retr} Retrainings", fontsize=9.5, color=color, loc="left")
         ax.set_ylim(0.42, 0.97)
         ax.set_ylabel("ROC-AUC", fontsize=8.5)
         ax.grid(True, alpha=0.25)
@@ -107,7 +107,7 @@ def plot_retraining(
     auc_vals = summary["ROC-AUC"].to_numpy()
     cost_vals = summary["Retr. (%)"].to_numpy() / 100.0
 
-    bars_auc = ax_bar.barh(y - h / 2, auc_vals, height=h, color="#27ae60", alpha=0.85, label="Mean ROC-AUC")
+    bars_auc = ax_bar.barh(y - h / 2, auc_vals, height=h, color="#27ae60", alpha=0.85, label="Average ROC-AUC")
     bars_cost = ax_bar.barh(y + h / 2, cost_vals, height=h, color="#e67e22", alpha=0.85, label="Retraining / Label Share")
 
     ax_bar.bar_label(bars_auc, labels=[f"{v:.3f}" for v in auc_vals], padding=4, fontsize=8.5)
