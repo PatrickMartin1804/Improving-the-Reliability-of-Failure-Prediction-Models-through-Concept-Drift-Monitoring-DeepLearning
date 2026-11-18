@@ -15,17 +15,17 @@ def train_on_batch(batch: pd.DataFrame, random_state: int = 0):
     KS drift checks use the full batch as reference (see `evaluation.py`).
     """
     train, test = train_test_split(
-        batch,
-        test_size=0.3,
-        stratify=batch["fraud"],
+        batch, #batch used for the training
+        test_size=0.3, #testing size for later eval
+        stratify=batch["fraud"], #So test and and train have roughly the same amount of froud cases
         random_state=random_state,
     )
     model = RandomForestClassifier(
-        n_estimators=150,
-        min_samples_leaf=3,
-        class_weight="balanced",
-        random_state=random_state,
-        n_jobs=1,
+        n_estimators=150, #Number of trees, more trees stabler prediciton but more compute 70% is standard
+        min_samples_leaf=3, #Each leave atleast three samples to overfit too fast
+        class_weight="balanced", #Weights the classes so not just legitimate is learned
+        random_state=random_state, #Randomstate so runs are predictible
+        n_jobs=8, #For parralezation
     )
     model.fit(train[FEATURES], train["fraud"])
     return model, train, test
