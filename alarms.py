@@ -13,7 +13,7 @@ def _ks_alarm(ref: np.ndarray, cur: np.ndarray, alpha: float = 0.05) -> bool:
     """Return True if any column differs significantly in the KS test (Bonferroni-corrected)."""
     threshold = alpha / ref.shape[1] #Dividing to make boneforri stricter since 
     for col in range(ref.shape[1]):
-        _, p_value = ks_2samp(ref[:, col], cur[:, col]) #two-sample Kolmogorov–Smirnov (KS) test, to check if two numbers have the same underlying distrubtion
+        _, p_value = ks_2samp(ref[:, col], cur[:, col], method="asymp")
         if p_value < threshold:
             return True
     return False

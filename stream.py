@@ -82,9 +82,10 @@ def generate_batch(
     normal_inflated = replace(NORMAL, amount_mean=NORMAL.amount_mean + 0.7 * drift_strength)
     normal_rows = _sample_rows(rng, normal_inflated, int((~is_fraud).sum()))
 
-    # 2. Fraud cases: share of pattern B grows with drift_strength from 0% to 100%
+      # 2. Fraud cases: exactly round(drift_strength * n_fraud) are pattern B (rest A), deterministic per batch
     fraud_indices = np.flatnonzero(is_fraud)
-    use_b = rng.random(len(fraud_indices)) < drift_strength
+    n_fraud = len(fraud_indices)
+    use_b = np.arange(n_fraud) < round(drift_strength * n_fraud)
 
     pattern = np.full(n_samples, "legitimate", dtype=object)
     pattern[fraud_indices[~use_b]] = "A"
@@ -102,7 +103,7 @@ def generate_batch(
 
 
 def generate_stream(
-    n_batches: int = 10,
+    n_batches: int = 30,
     n_samples: int = 2000,
     fraud_rate: float = 0.08,
 ) -> list[pd.DataFrame]:
