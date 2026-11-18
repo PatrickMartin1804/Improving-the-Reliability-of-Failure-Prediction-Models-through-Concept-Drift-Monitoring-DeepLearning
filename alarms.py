@@ -11,9 +11,9 @@ from stream import FEATURES
 
 def _ks_alarm(ref: np.ndarray, cur: np.ndarray, alpha: float = 0.05) -> bool:
     """Return True if any column differs significantly in the KS test (Bonferroni-corrected)."""
-    threshold = alpha / ref.shape[1]
+    threshold = alpha / ref.shape[1] #Dividing to make boneforri stricter since 
     for col in range(ref.shape[1]):
-        _, p_value = ks_2samp(ref[:, col], cur[:, col])
+        _, p_value = ks_2samp(ref[:, col], cur[:, col]) #two-sample Kolmogorov–Smirnov (KS) test, to check if two numbers have the same underlying distrubtion
         if p_value < threshold:
             return True
     return False
@@ -36,14 +36,14 @@ def alarm_ks_all(reference: pd.DataFrame, batch: pd.DataFrame, alpha: float = 0.
 def alarm_ks_pca(reference: pd.DataFrame, batch: pd.DataFrame, alpha: float = 0.05) -> bool:
     """KS PCA: Reduce features via PCA retaining 95% of reference variance first."""
     ref_scaled, cur_scaled = _scale(reference, batch, FEATURES)
-    pca = PCA(n_components=0.95)
-    ref_pca = pca.fit_transform(ref_scaled)
-    cur_pca = pca.transform(cur_scaled)
+    pca = PCA(n_components=0.95) # Takes as many Maincomponents to describe 95% of the drift
+    ref_pca = pca.fit_transform(ref_scaled) #Wich direction matter most and how to rotate the features in the Space
+    cur_pca = pca.transform(cur_scaled) #Apply to the current batch 
     return _ks_alarm(ref_pca, cur_pca, alpha)
 
 
 def alarm_ks_fi(reference: pd.DataFrame, batch: pd.DataFrame, model, alpha: float = 0.05) -> bool:
-    """KS FI (paper's method): Monitor only features with Gini importance >= mean importance."""
+    """KS FI : Monitor only features with Gini importance >= mean importance."""
     importances = model.feature_importances_
     important_cols = [col for col, imp in zip(FEATURES, importances) if imp >= importances.mean()]
     ref_scaled, cur_scaled = _scale(reference, batch, important_cols)

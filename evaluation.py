@@ -77,7 +77,8 @@ def evaluate_retraining(batches: list[pd.DataFrame], alpha: float = 0.05):
     retrain_at: dict[str, list[int]] = {}
 
     for strategy in STRATEGIES:
-        model, reference, _ = cache[0]
+        model, _, _ = cache[0]
+        reference = batches[0]
         aucs, retrains = [], []
 
         for t in range(1, len(batches)):
@@ -88,7 +89,8 @@ def evaluate_retraining(batches: list[pd.DataFrame], alpha: float = 0.05):
                 retrains.append(t)
                 if t not in cache:
                     cache[t] = train_on_batch(batch_t)
-                model, reference, _ = cache[t]
+                model, _, _ = cache[t]
+                reference = batches[t]
 
         curves[strategy] = aucs
         retrain_at[strategy] = retrains

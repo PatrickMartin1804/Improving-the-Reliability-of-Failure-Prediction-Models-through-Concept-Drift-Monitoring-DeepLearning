@@ -11,8 +11,8 @@ from stream import FEATURES
 def train_on_batch(batch: pd.DataFrame, random_state: int = 0):
     """Split a batch 70/30, fit a Random Forest, and return (model, train, test).
 
-    `train` also serves as the reference distribution for the KS drift detectors.
-    `test` is the held-out split used to evaluate in-batch performance.
+    `test` is the held-out split used for in-batch ROC-AUC in the performance matrix.
+    KS drift checks use the full batch as reference (see `evaluation.py`).
     """
     train, test = train_test_split(
         batch,
