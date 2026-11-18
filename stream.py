@@ -102,8 +102,8 @@ def generate_batch(
 
 
 def generate_stream(
-    n_batches: int = 20,
-    n_samples: int = 5000,
+    n_batches: int = 10,
+    n_samples: int = 2000,
     fraud_rate: float = 0.08,
 ) -> list[pd.DataFrame]:
     """Generate n_batches sequential time windows with drift rising from 0.0 to 1.0."""
