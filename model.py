@@ -32,6 +32,7 @@ def train_on_batch(batch: pd.DataFrame, random_state: int = 0):
 
 
 def roc_auc(model: RandomForestClassifier, batch: pd.DataFrame) -> float:
+    #Roc is used for Classifkation problems with binary labels, looks at TP and TN
     """Compute ROC-AUC from predicted fraud probabilities."""
     probabilities = model.predict_proba(batch[FEATURES])[:, 1]
     return float(roc_auc_score(batch["fraud"], probabilities))
