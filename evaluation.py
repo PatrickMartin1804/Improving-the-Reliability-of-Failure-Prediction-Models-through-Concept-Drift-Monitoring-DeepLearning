@@ -31,14 +31,15 @@ def performance_matrix(batches: list[pd.DataFrame]) -> pd.DataFrame:
 
 
 def alarm_matrices(batches: list[pd.DataFrame], alpha: float = 0.05) -> dict[str, np.ndarray]:
-    """Check for each reference batch i on which batches j >= i the three detectors raise an alarm."""
+    """For reference batch i and tested batch j >= i, compare full batch i to full batch j."""
     n = len(batches)
     grids = {name: np.full((n, n), np.nan) for name in ALARMS}
 
     for i, batch in enumerate(batches):
-        model, reference, held_out = train_on_batch(batch)
+        model, _, _ = train_on_batch(batch)
+        reference = batches[i]
         for j in range(i, n):
-            target = held_out if j == i else batches[j]
+            target = batches[j]
             grids["KS All"][i, j] = alarm_ks_all(reference, target, alpha)
             grids["KS PCA"][i, j] = alarm_ks_pca(reference, target, alpha)
             grids["KS FI"][i, j] = alarm_ks_fi(reference, target, model, alpha)
