@@ -20,7 +20,7 @@ def _ks_alarm(ref: np.ndarray, cur: np.ndarray, alpha: float = 0.05) -> bool:
 
 
 def _scale(reference: pd.DataFrame, batch: pd.DataFrame, columns: list[str]):
-    """Fit StandardScaler on the reference batch only (no data leakage), as in the paper."""
+    """Fit StandardScaler on the reference batch only"""
     scaler = StandardScaler()
     ref_scaled = scaler.fit_transform(reference[columns])
     cur_scaled = scaler.transform(batch[columns])

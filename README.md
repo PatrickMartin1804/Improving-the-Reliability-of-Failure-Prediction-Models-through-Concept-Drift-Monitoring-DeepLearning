@@ -1,57 +1,44 @@
-# Mini Experiment: Concept Drift Monitoring & Selective Retraining
+# Mini experiment: concept drift monitoring
 
-Interactive mini experiment accompanying the seminar presentation on:
+Small experiment for the seminar presentation on Poenaru-Olaru et al. (2025), "Improving the Reliability of Failure Prediction Models through Concept Drift Monitoring" (DeepTest 2025).
+[IEEE Xplore](https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=11026890) | [Conference page](https://conf.researchr.org/details/icse-2025/deeptest-2025-papers/1/Improving-the-Reliability-of-Failure-Prediction-Models-through-Concept-Drift-Monitori)
 
-> **Poenaru-Olaru et al. (2025):** *"Improving the Reliability of Failure Prediction Models through Concept Drift Monitoring"*, IEEE/ACM International Workshop on Deep Learning for Testing and Testing for Deep Learning (DeepTest 2025).  
-> [IEEE Xplore](https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=11026890) | [Conference Page](https://conf.researchr.org/details/icse-2025/deeptest-2025-papers/1/Improving-the-Reliability-of-Failure-Prediction-Models-through-Concept-Drift-Monitori)
+## What it does
 
----
+A synthetic stream of card payments (10 batches) with gradual drift. Legitimate amounts slowly rise, and fraud changes from pattern A (night, high amounts) to pattern B (daytime, many small payments). Four of the eight features are pure noise.
 
-## Overview
+We compare five retraining strategies, as in Table II of the paper:
 
-This experiment reproduces the paper's core mechanism — **unsupervised drift monitoring via two-sample Kolmogorov-Smirnov (KS) tests with Random Forest feature-importance filtering (`KS FI`)** — on a synthetic stream of card transactions across 10 sequential batches (`Batch 0` to `Batch 9`):
+- `Static`: never retrain
+- `Periodic`: retrain after every batch
+- `KS All`: KS test on all features
+- `KS PCA`: KS test on the principal components (95% variance)
+- `KS FI`: KS test only on features with above-average Random Forest importance (the paper's method)
 
-- **Injected Drift:** Across batches, legitimate transaction amounts gradually inflate while fraud shifts from **Pattern A** (nighttime, high amounts) to **Pattern B** (daytime, frequent small charges). Four additional features act as stationary background noise.
-- **Compared Retraining Strategies (matching Table II of the paper):**
-  - `Static` (lower baseline: never retrain)
-  - `Periodic` (upper baseline: retrain after every batch)
-  - `KS All` (KS test across all 8 features)
-  - `KS PCA` (KS test on principal components retaining 95% variance)
-  - `KS FI` (paper's method: KS test restricted to features with Gini importance $\ge$ mean importance)
+## Files
 
----
-
-## Project Structure
-
-| File | Role |
+| File | Content |
 |---|---|
-| `stream.py` | **1. Data & Drift:** Generates single batches (`generate_batch`) and the 10-batch stream (`generate_stream`). |
-| `model.py` | **2. Classifier:** Stratified 70/30 split, `RandomForestClassifier` training, and `ROC-AUC` scoring. |
-| `alarms.py` | **3. Drift Detectors:** Label-free `alarm_ks_all`, `alarm_ks_pca`, and `alarm_ks_fi` with Bonferroni correction. |
-| `evaluation.py` | **4. Simulation:** Computes the decay matrix, alarm matrix, and retraining comparison (`ROC-AUC`, `ERC`, `ELC`). |
-| `plots.py` | **5. Figures & CLI:** Renders all three plots and saves them to `outputs/`. |
-| `demo.ipynb` | **Interactive Live Demo:** Notebook used during the talk and Q&A with live-tunable parameters. |
+| `stream.py` | data generation with drift |
+| `model.py` | Random Forest and ROC-AUC |
+| `alarms.py` | the three KS drift detectors |
+| `evaluation.py` | decay matrix, alarm matrix, retraining comparison |
+| `plots.py` | the three figures, saved to `outputs/` |
+| `MiniAufgabe_App/app.py` | Streamlit app with sliders |
 
----
+## Run
 
-## How to Run
-
-### 1. Install Dependencies
 ```bash
 pip install -r requirements.txt
-```
 
-### 2. Run the Interactive Live Demo (Lecture & Q&A)
-Open `demo.ipynb` in VS Code / Cursor or JupyterLab. In Section 3, adjust the live parameters (`ALPHA`, `N_SAMPLES`, `FRAUD_RATE`) and re-run the cell to inspect updated curves and cost-effectiveness metrics within seconds.
-
-### 3. Reproduce All Figures & Summary Table via CLI
-```bash
+# figures and summary table (about 20 s)
 python plots.py
+
+# web app with sliders
+cd MiniAufgabe_App
+streamlit run app.py
 ```
 
----
+In the app, set the sliders in the sidebar and press "Run experiment". A run with the defaults takes about 40 s
 
-## Expected Runtime & Precomputation
-
-- **Expected Runtime:** ~6–8 seconds for the live retraining comparison cell in `demo.ipynb`, and ~20–25 seconds to run all three experiments and save all figures via `python plots.py` on a standard laptop CPU.
-- **Precomputed Artifacts:** **Nothing is precomputed.** All data streams, Random Forest models, KS tests, and evaluation metrics are computed on the fly. The `.png` figures in `outputs/` are directly generated by `python plots.py`.
+Nothing is precomputed. The images in `outputs/` come from `python plots.py`.
