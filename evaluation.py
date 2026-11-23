@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from alarms import alarm_ks_all, alarm_ks_fi, alarm_ks_pca
-from model import roc_auc, train_on_batch
+from model import roc_auc, train_fi_model, train_on_batch
 
 ALARMS = ["KS All", "KS PCA", "KS FI"]
 STRATEGIES = ["Static", "Periodic", "KS All", "KS PCA", "KS FI"]
@@ -36,13 +36,13 @@ def alarm_matrices(batches: list[pd.DataFrame], alpha: float = 0.05) -> dict[str
     grids = {name: np.full((n, n), np.nan) for name in ALARMS}
 
     for i, batch in enumerate(batches):
-        model, _, _ = train_on_batch(batch)
         reference = batches[i]
+        fi_model = train_fi_model(reference)
         for j in range(i, n):
             target = batches[j]
             grids["KS All"][i, j] = alarm_ks_all(reference, target, alpha)
             grids["KS PCA"][i, j] = alarm_ks_pca(reference, target, alpha)
-            grids["KS FI"][i, j] = alarm_ks_fi(reference, target, model, alpha)
+            grids["KS FI"][i, j] = alarm_ks_fi(reference, target, fi_model, alpha)
 
     return grids
 
@@ -57,7 +57,7 @@ def _should_retrain(strategy: str, reference: pd.DataFrame, batch: pd.DataFrame,
     if strategy == "KS PCA":
         return alarm_ks_pca(reference, batch, alpha)
     if strategy == "KS FI":
-        return alarm_ks_fi(reference, batch, model, alpha)
+        return alarm_ks_fi(reference, batch, train_fi_model(reference), alpha)
     raise ValueError(f"Unknown strategy: {strategy}")
 
 

@@ -76,13 +76,15 @@ def generate_batch(
 ) -> pd.DataFrame:
     """Generate one batch. drift_strength (0 to 1) controls inflation and the A -> B shift."""
     rng = np.random.default_rng(seed)
-    is_fraud = rng.binomial(1, fraud_rate, size=n_samples).astype(bool)
+    n_fraud = int(round(n_samples * fraud_rate))
+    is_fraud = np.zeros(n_samples, dtype=bool)
+    is_fraud[rng.choice(n_samples, size=n_fraud, replace=False)] = True
 
     # 1. Legitimate payments: mean log_amount rises linearly from 3.3 to 4.0
     normal_inflated = replace(NORMAL, amount_mean=NORMAL.amount_mean + 0.7 * drift_strength)
     normal_rows = _sample_rows(rng, normal_inflated, int((~is_fraud).sum()))
 
-      # 2. Fraud cases: exactly round(drift_strength * n_fraud) are pattern B (rest A), deterministic per batch
+    # 2. Fraud cases: exactly round(drift_strength * n_fraud) are pattern B (rest A), deterministic per batch
     fraud_indices = np.flatnonzero(is_fraud)
     n_fraud = len(fraud_indices)
     use_b = np.arange(n_fraud) < round(drift_strength * n_fraud)
@@ -103,7 +105,7 @@ def generate_batch(
 
 
 def generate_stream(
-    n_batches: int = 30,
+    n_batches: int = 10,
     n_samples: int = 2000,
     fraud_rate: float = 0.08,
 ) -> list[pd.DataFrame]:

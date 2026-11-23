@@ -31,6 +31,19 @@ def train_on_batch(batch: pd.DataFrame, random_state: int = 0):
     return model, train, test
 
 
+def train_fi_model(batch: pd.DataFrame, random_state: int = 0) -> RandomForestClassifier:
+    """Random Forest on the full reference batch — used only for KS FI feature importances."""
+    model = RandomForestClassifier(
+        n_estimators=150,
+        min_samples_leaf=3,
+        class_weight="balanced",
+        random_state=random_state,
+        n_jobs=8,
+    )
+    model.fit(batch[FEATURES], batch["fraud"])
+    return model
+
+
 def roc_auc(model: RandomForestClassifier, batch: pd.DataFrame) -> float:
     #Roc is used for Classifkation problems with binary labels, looks at TP and TN
     """Compute ROC-AUC from predicted fraud probabilities."""
