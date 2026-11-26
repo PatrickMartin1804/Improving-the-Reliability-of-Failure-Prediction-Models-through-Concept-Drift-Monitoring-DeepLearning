@@ -42,3 +42,27 @@ streamlit run app.py
 In the app, set the sliders in the sidebar and press "Run experiment". A run with the defaults takes about 40 s
 
 Nothing is precomputed. The images in `outputs/` come from `python plots.py`.
+
+## Screenshots of the app
+
+Default settings (10 batches, 2000 payments, 8% fraud, alpha 0.05).
+
+The drift explorer shows how the feature distributions change at drift strength 1.0. No training needed.
+
+![Drift explorer](screenshots/1_drift_explorer.png)
+
+Progress while an experiment is running:
+
+![Running](screenshots/0_running.png)
+
+A model trained on an early batch gets worse on later batches (ROC-AUC of the batch 0 model drops from 0.99 to 0.41):
+
+![Model decay](screenshots/2_model_decay.png)
+
+When each detector raises an alarm:
+
+![Alarm timing](screenshots/3_alarm_timing.png)
+
+Retraining strategies compared. `KS FI` reaches an average ROC-AUC of 0.853 with 4 of 8 retrainings. `Periodic` reaches 0.862 with 8 of 8 and `Static` 0.680 with none.
+
+![Retraining comparison](screenshots/4_retraining.png)
