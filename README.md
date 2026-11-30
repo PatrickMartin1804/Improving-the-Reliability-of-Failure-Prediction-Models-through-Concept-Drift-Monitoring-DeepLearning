@@ -41,6 +41,8 @@ streamlit run app.py
 
 In the app, set the sliders in the sidebar and press "Run experiment". A run with the defaults takes about 40 s
 
+
+
 Nothing is precomputed. The images in `outputs/` come from `python plots.py`.
 
 ## Screenshots of the app
